@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraTranslate | Premium Python Translator</title>
+    <meta name="description" content="Translate text instantly in a gorgeous glassmorphic interface powered by Python and Google Translate. Features speech recognition, text-to-speech, and translation history.">
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dark-theme">
+    <!-- Background Animated Blobs -->
+    <div class="blob-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i data-lucide="languages"></i>
+                </div>
+                <h1>Aura<span>Translate</span></h1>
+            </div>
+            <div class="header-actions">
+                <button id="theme-toggle" class="btn-icon" title="Toggle Theme" aria-label="Toggle Theme">
+                    <i data-lucide="sun" class="sun-icon"></i>
+                    <i data-lucide="moon" class="moon-icon"></i>
+                </button>
+                <button id="history-toggle" class="btn-icon" title="Translation History" aria-label="Translation History">
+                    <i data-lucide="history"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="translator-container">
+            <div class="translator-layout">
+                <!-- Source Section -->
+                <div class="translator-card source-card">
+                    <div class="card-header">
+                        <label for="source-lang-select" class="sr-only">Source Language</label>
+                        <select id="source-lang-select" class="lang-select">
+                            <option value="auto" selected>Detect Language</option>
+                            <!-- Languages populated dynamically -->
+                        </select>
+                        <div class="card-header-actions">
+                            <button id="clear-btn" class="btn-text-action" title="Clear Text">
+                                <i data-lucide="trash-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <textarea id="source-input" placeholder="Type or paste text to translate..." maxlength="5000" required></textarea>
+                    </div>
+                    <div class="card-footer">
+                        <div class="action-buttons">
+                            <button id="dictate-btn" class="btn-action" title="Voice Input (Speech to Text)">
+                                <i data-lucide="mic"></i>
+                                <span class="tooltip">Voice Input</span>
+                            </button>
+                        </div>
+                        <div id="char-counter" class="char-count">0 / 5000</div>
+                    </div>
+                </div>
+
+                <!-- Swap Button Controller -->
+                <div class="swap-controller">
+                    <button id="swap-btn" class="btn-swap" title="Swap Languages" aria-label="Swap Languages">
+                        <i data-lucide="arrow-left-right" class="swap-icon-desktop"></i>
+                        <i data-lucide="arrow-up-down" class="swap-icon-mobile"></i>
+                    </button>
+                </div>
+
+                <!-- Target Section -->
+                <div class="translator-card target-card">
+                    <div class="card-header">
+                        <label for="target-lang-select" class="sr-only">Target Language</label>
+                        <select id="target-lang-select" class="lang-select">
+                            <!-- Languages populated dynamically -->
+                        </select>
+                    </div>
+                    <div class="card-body">
+                        <!-- Loader overlay -->
+                        <div id="translate-loader" class="loader-overlay hidden">
+                            <div class="spinner"></div>
+                            <p>Translating...</p>
+                        </div>
+                        <textarea id="target-output" placeholder="Translation will appear here..." readonly></textarea>
+                    </div>
+                    <div class="card-footer">
+                        <div class="action-buttons">
+                            <button id="copy-btn" class="btn-action" title="Copy Translation">
+                                <i data-lucide="copy"></i>
+                                <span class="tooltip">Copy</span>
+                            </button>
+                            <button id="speak-btn" class="btn-action" title="Listen to Translation (Text to Speech)">
+                                <i data-lucide="volume-2"></i>
+                                <span class="tooltip">Listen</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Translate Action Trigger Bar -->
+            <div class="action-bar">
+                <div class="auto-translate-option">
+                    <input type="checkbox" id="auto-translate-chk" checked>
+                    <label for="auto-translate-chk">Auto-translate while typing</label>
+                </div>
+                <button id="translate-btn" class="btn-translate">
+                    <span>Translate</span>
+                    <i data-lucide="arrow-right"></i>
+                </button>
+            </div>
+        </main>
+
+        <!-- Sidebar for History -->
+        <aside id="history-sidebar" class="history-sidebar">
+            <div class="sidebar-header">
+                <h2>History</h2>
+                <button id="close-history" class="btn-icon" aria-label="Close History">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="sidebar-body">
+                <div class="history-actions">
+                    <button id="clear-history-btn" class="btn-clear-history">
+                        <i data-lucide="trash-2"></i>
+                        Clear All History
+                    </button>
+                </div>
+                <ul id="history-list" class="history-list">
+                    <!-- History items populated dynamically -->
+                </ul>
+            </div>
+        </aside>
+        
+        <!-- Toast Notification -->
+        <div id="toast-notification" class="toast hidden">
+            <span id="toast-message">Copied to clipboard!</span>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 AuraTranslate. Powered by Flask & Google Translate.</p>
+        </footer>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script>
+        // Initialize Lucide icons on page load
+        lucide.createIcons();
+    </script>
+</body>
+</html>
